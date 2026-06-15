@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>Sorry Jaanu | Vanishing Button 💖</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(145deg, #ffdde1 0%, #f9c9e2 40%, #ffb7c5 100%);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: 'Segoe UI', 'Poppins', 'Quicksand', system-ui, sans-serif;
+      padding: 1.5rem;
+    }
+
+    /* main card - the entire frame */
+    .apology-card {
+      max-width: 620px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(2px);
+      border-radius: 68px;
+      box-shadow: 0 30px 40px rgba(0, 0, 0, 0.2);
+      overflow: hidden;
+      padding: 1.8rem;
+      text-align: center;
+      border: 1px solid rgba(255,245,240,0.9);
+    }
+
+    /* image wrapper */
+    .image-wrapper {
+      width: 100%;
+      border-radius: 48px;
+      background: #fff5f8;
+      padding: 0.5rem;
+      margin-bottom: 2rem;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.05);
+    }
+
+    .apology-img {
+      width: 100%;
+      display: block;
+      border-radius: 42px;
+      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.15);
+      border: 3px solid #fff9f7;
+      pointer-events: none;
+    }
+
+    /* button container */
+    .buttons-group {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 1.8rem;
+      margin: 0.5rem 0 0.8rem 0;
+      min-height: 90px;
+      position: relative;
+    }
+
+    /* "ITS OK" BUTTON - fixed, always visible, always clickable */
+    .btn-ok {
+      background: linear-gradient(125deg, #ff6e8f, #ff3b6f);
+      border: none;
+      padding: 1rem 1.8rem;
+      font-size: 1.35rem;
+      font-weight: bold;
+      border-radius: 80px;
+      color: white;
+      cursor: pointer;
+      box-shadow: 0 12px 18px rgba(199, 50, 90, 0.4);
+      transition: all 0.2s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+      font-family: inherit;
+      letter-spacing: 0.5px;
+      backdrop-filter: blur(2px);
+      border: 1px solid rgba(255,255,210,0.7);
+      white-space: normal;
+      line-height: 1.3;
+      z-index: 10;
+    }
+
+    .btn-ok:hover {
+      transform: scale(1.02);
+      background: linear-gradient(125deg, #ff809e, #ff2a60);
+      box-shadow: 0 18px 28px rgba(199, 50, 90, 0.5);
+    }
+
+    .btn-ok:active {
+      transform: scale(0.97);
+    }
+
+    /* "NOT OK😤" BUTTON - starts fixed, disappears when clicked/touched */
+    .btn-not-ok {
+      background: linear-gradient(135deg, #9e9aa8, #7d798b);
+      border: none;
+      padding: 1rem 1.8rem;
+      font-size: 1.35rem;
+      font-weight: bold;
+      border-radius: 80px;
+      color: #2c2a2e;
+      cursor: pointer;
+      box-shadow: 0 8px 14px rgba(0, 0, 0, 0.2);
+      transition: all 0.2s ease;
+      font-family: inherit;
+      letter-spacing: 0.5px;
+      backdrop-filter: blur(2px);
+      border: 1px solid #e2dfe8;
+      white-space: nowrap;
+      z-index: 10;
+    }
+
+    /* hidden class - makes button vanish */
+    .btn-not-ok-hidden {
+      display: none !important;
+      visibility: hidden;
+      opacity: 0;
+    }
+
+    /* Video modal overlay */
+    .video-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.85);
+      backdrop-filter: blur(8px);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 10000;
+      visibility: hidden;
+      opacity: 0;
+      transition: visibility 0.2s, opacity 0.3s ease;
+      cursor: pointer;
+    }
+
+    .video-container {
+      max-width: 90%;
+      max-height: 90%;
+      background: #000;
+      border-radius: 32px;
+      overflow: hidden;
+      box-shadow: 0 25px 40px rgba(0, 0, 0, 0.5);
+      border: 3px solid #ffb7c5;
+      position: relative;
+    }
+
+    .video-container video {
+      width: 100%;
+      height: auto;
+      max-height: 85vh;
+      display: block;
+    }
+
+    .close-video {
+      position: absolute;
+      top: 16px;
+      right: 20px;
+      background: white;
+      color: #ff3b6f;
+      font-size: 1.8rem;
+      font-weight: bold;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-family: monospace;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+      transition: 0.2s;
+      border: none;
+    }
+
+    .close-video:hover {
+      background: #ffecf0;
+      transform: scale(1.05);
+    }
+
+    /* floating hearts animation */
+    @keyframes floatHeart {
+      0% { transform: translateY(0) scale(0.7); opacity: 0.9; }
+      100% { transform: translateY(-50px) scale(1.3); opacity: 0; }
+    }
+
+    .floating-heart {
+      position: fixed;
+      pointer-events: none;
+      font-size: 2rem;
+      z-index: 9999;
+      animation: floatHeart 1s ease-out forwards;
+    }
+
+    /* fade out animation for vanishing button */
+    @keyframes vanishFade {
+      0% { opacity: 1; transform: scale(1); }
+      100% { opacity: 0; transform: scale(0.8); display: none; }
+    }
+
+    .vanish-effect {
+      animation: vanishFade 0.25s ease-out forwards !important;
+    }
+
+    /* responsive */
+    @media (max-width: 550px) {
+      .apology-card {
+        padding: 1.2rem;
+      }
+      .btn-ok, .btn-not-ok {
+        padding: 0.7rem 1.2rem;
+        font-size: 1rem;
+      }
+      .btn-not-ok {
+        white-space: nowrap;
+      }
+      .buttons-group {
+        gap: 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="apology-card" id="mainFrame">
+  <!-- Picture from Imgur -->
+  <div class="image-wrapper">
+    <img class="apology-img" 
+         src="https://i.imgur.com/uI3Y847.png" 
+         alt="For my love"
+         onerror="this.onerror=null; this.src='https://via.placeholder.com/500x400?text=My+Love+Image';">
+  </div>
+
+  <!-- Button group -->
+  <div class="buttons-group" id="buttonGroup">
+    <button class="btn-ok" id="loveBtn">its ok nd i loveeee uuuuuu jaaaaanu💋</button>
+    <button class="btn-not-ok" id="angryBtn">Not ok😤</button>
+  </div>
+</div>
+
+<!-- Video Modal -->
+<div id="videoModal" class="video-overlay">
+  <div class="video-container">
+    <button class="close-video" id="closeVideoBtn">✕</button>
+    <video id="apologyVideo" controls autoplay>
+      <source src="https://i.imgur.com/OQW5aPH.mp4" type="video/mp4">
+      Your browser does not support the video tag.
+    </video>
+  </div>
+</div>
+
+<script>
+  (function() {
+    const okButton = document.getElementById('loveBtn');
+    const notOkButton = document.getElementById('angryBtn');
+    const videoModal = document.getElementById('videoModal');
+    const videoElement = document.getElementById('apologyVideo');
+    const closeBtn = document.getElementById('closeVideoBtn');
+    
+    // Flag to track if button has already vanished (so it doesn't reappear)
+    let hasVanished = false;
+    
+    // ========== FUNCTION: Make the "Not ok" button disappear forever ==========
+    function vanishNotOkButton() {
+      if (hasVanished) return; // already vanished, do nothing
+      if (!notOkButton) return;
+      
+      hasVanished = true;
+      
+      // Add vanish animation class
+      notOkButton.classList.add('vanish-effect');
+      
+      // After animation, hide it completely
+      setTimeout(() => {
+        if (notOkButton) {
+          notOkButton.classList.add('btn-not-ok-hidden');
+          // Remove from accessibility
+          notOkButton.style.pointerEvents = 'none';
+          notOkButton.setAttribute('aria-hidden', 'true');
+        }
+      }, 200);
+      
+      // Also show a little teasing message in console but not needed, just for fun
+      console.log("😤 Not ok button vanished! Only love remains 💖");
+      
+      // Optional: create a tiny "poof" effect where button was
+      const rect = notOkButton.getBoundingClientRect();
+      const centerX = rect.left + rect.width / 2;
+      const centerY = rect.top + rect.height / 2;
+      createPoofEffect(centerX, centerY);
+    }
+    
+    // ========== Create a cute "poof" effect when button disappears ==========
+    function createPoofEffect(x, y) {
+      for (let i = 0; i < 12; i++) {
+        const particle = document.createElement('div');
+        particle.innerHTML = ['💨', '✨', '💔', '😤', '🥺'][Math.floor(Math.random() * 5)];
+        particle.style.position = 'fixed';
+        particle.style.left = x + (Math.random() - 0.5) * 40 + 'px';
+        particle.style.top = y + (Math.random() - 0.5) * 30 + 'px';
+        particle.style.fontSize = (16 + Math.random() * 12) + 'px';
+        particle.style.pointerEvents = 'none';
+        particle.style.zIndex = '10000';
+        particle.style.opacity = '0.9';
+        particle.style.transition = 'all 0.6s ease-out';
+        document.body.appendChild(particle);
+        
+        setTimeout(() => {
+          particle.style.transform = `translate(${(Math.random() - 0.5) * 80}px, ${-40 - Math.random() * 40}px)`;
+          particle.style.opacity = '0';
+        }, 10);
+        
+        setTimeout(() => {
+          particle.remove();
+        }, 700);
+      }
+    }
+    
+    // ========== EVENT LISTENERS FOR NOT OK BUTTON ==========
+    // When user tries to click -> vanish immediately
+    notOkButton.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      vanishNotOkButton();
+      return false;
+    });
+    
+    // Also vanish on touch (mobile)
+    notOkButton.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      vanishNotOkButton();
+      return false;
+    });
+    
+    // Even if mouse enters and clicks, vanish on mousedown
+    notOkButton.addEventListener('mousedown', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      vanishNotOkButton();
+      return false;
+    });
+    
+    // Prevent any other interaction
+    notOkButton.addEventListener('mouseenter', () => {
+      // No action needed, just to be safe
+    });
+    
+    notOkButton.addEventListener('focus', (e) => {
+      e.target.blur();
+      vanishNotOkButton();
+    });
+    
+    // ========== "ITS OK" BUTTON: show video from Imgur ==========
+    function showVideoModal() {
+      if (videoModal && videoElement) {
+        videoElement.load();
+        videoModal.style.visibility = 'visible';
+        videoModal.style.opacity = '1';
+        videoElement.play().catch(e => console.log("Autoplay blocked, user can click play", e));
+      }
+    }
+    
+    function hideVideoModal() {
+      if (videoModal) {
+        videoModal.style.visibility = 'hidden';
+        videoModal.style.opacity = '0';
+        if (videoElement) {
+          videoElement.pause();
+        }
+      }
+    }
+    
+    // On OK button click -> show video + hearts celebration
+    okButton.addEventListener('click', (event) => {
+      event.stopPropagation();
+      
+      // Burst hearts effect
+      burstHeartsEffect(okButton);
+      showerOfHearts();
+      
+      // Show the video from Imgur
+      showVideoModal();
+      
+      // Floating kiss effect
+      createFloatingKiss(event);
+      
+      // Button animation
+      okButton.style.transform = "scale(0.98)";
+      setTimeout(() => {
+        okButton.style.transform = "";
+      }, 150);
+      
+      // Happy background flash
+      document.body.style.transition = "background 0.4s";
+      document.body.style.background = "linear-gradient(145deg, #ffc0d0, #ffb0cc)";
+      setTimeout(() => {
+        document.body.style.background = "linear-gradient(145deg, #ffdde1 0%, #f9c9e2 40%, #ffb7c5 100%)";
+      }, 800);
+      
+      // If "Not ok" button hasn't vanished yet, also vanish it for extra effect (optional)
+      if (!hasVanished && notOkButton && notOkButton.style.display !== 'none') {
+        setTimeout(() => {
+          vanishNotOkButton();
+        }, 300);
+      }
+    });
+    
+    // Close video modal
+    videoModal.addEventListener('click', (e) => {
+      if (e.target === videoModal || e.target === closeBtn) {
+        hideVideoModal();
+      }
+    });
+    
+    closeBtn.addEventListener('click', () => {
+      hideVideoModal();
+    });
+    
+    // ========== Helper visual functions ==========
+    function createFloatingHeart(x, y) {
+      const heart = document.createElement('div');
+      heart.innerHTML = '💖';
+      heart.classList.add('floating-heart');
+      heart.style.left = (x - 15) + 'px';
+      heart.style.top = (y - 20) + 'px';
+      document.body.appendChild(heart);
+      setTimeout(() => {
+        heart.remove();
+      }, 1000);
+    }
+    
+    function burstHeartsEffect(btnElement) {
+      const rect = btnElement.getBoundingClientRect();
+      const centerX = rect.left + rect.width / 2;
+      const centerY = rect.top + rect.height / 2;
+      for (let i = 0; i < 24; i++) {
+        const offsetX = (Math.random() - 0.5) * 90;
+        const offsetY = (Math.random() - 0.5) * 80;
+        setTimeout(() => {
+          createFloatingHeart(centerX + offsetX, centerY + offsetY);
+        }, i * 18);
+      }
+    }
+    
+    function showerOfHearts() {
+      const loveItems = ['💖', '💗', '💘', '💕', '💓', '💞', '💋', '💝', '❤️', '🧡'];
+      for (let i = 0; i < 70; i++) {
+        const heartEl = document.createElement('div');
+        heartEl.innerText = loveItems[Math.floor(Math.random() * loveItems.length)];
+        heartEl.style.position = 'fixed';
+        heartEl.style.left = Math.random() * window.innerWidth + 'px';
+        heartEl.style.top = '-30px';
+        heartEl.style.fontSize = (18 + Math.random() * 32) + 'px';
+        heartEl.style.opacity = '0.9';
+        heartEl.style.pointerEvents = 'none';
+        heartEl.style.zIndex = '9998';
+        heartEl.style.transition = 'all 1.4s ease-out';
+        document.body.appendChild(heartEl);
+        const endX = (Math.random() - 0.5) * 320;
+        const endY = window.innerHeight + Math.random() * 200;
+        setTimeout(() => {
+          heartEl.style.transform = `translate(${endX}px, ${endY}px) rotate(${Math.random() * 100}deg)`;
+          heartEl.style.opacity = '0';
+        }, 20);
+        setTimeout(() => {
+          heartEl.remove();
+        }, 1600);
+      }
+    }
+    
+    function createFloatingKiss(event) {
+      const kiss = document.createElement('div');
+      kiss.innerHTML = '💋';
+      kiss.style.position = 'fixed';
+      kiss.style.left = (event.clientX || window.innerWidth/2) + 'px';
+      kiss.style.top = (event.clientY || window.innerHeight/2) + 'px';
+      kiss.style.fontSize = '2.5rem';
+      kiss.style.pointerEvents = 'none';
+      kiss.style.zIndex = '10001';
+      kiss.style.opacity = '1';
+      kiss.style.transition = 'transform 0.8s ease-out, opacity 0.8s';
+      document.body.appendChild(kiss);
+      setTimeout(() => {
+        kiss.style.transform = 'translateY(-70px) rotate(15deg)';
+        kiss.style.opacity = '0';
+        setTimeout(() => kiss.remove(), 800);
+      }, 30);
+    }
+    
+    // ========== Initial setup ==========
+    window.addEventListener('load', () => {
+      // Make sure not ok button is visible and fixed initially
+      if (notOkButton) {
+        notOkButton.classList.remove('btn-not-ok-hidden');
+        notOkButton.classList.remove('vanish-effect');
+        notOkButton.style.pointerEvents = 'auto';
+        hasVanished = false;
+      }
+      hideVideoModal();
+      videoElement.preload = 'metadata';
+    });
+    
+    // Safety: prevent any lingering click on not ok button after vanish
+    document.addEventListener('click', (e) => {
+      if (e.target === notOkButton && hasVanished) {
+        e.preventDefault();
+        e.stopPropagation();
+        return false;
+      }
+    }, true);
+    
+    // Optional: If user tries to press Enter/Space on not ok button while visible
+    notOkButton.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
+        e.preventDefault();
+        vanishNotOkButton();
+      }
+    });
+    
+    console.log("Ready: Not ok button starts fixed, instantly disappears when clicked/touched. Only love remains 💖");
+  })();
+</script>
+</body>
+</html>
